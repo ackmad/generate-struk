@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neo-Brutalism Receipt Builder</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts: VT323 (Receipt), Space Grotesk (Brutalism Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=VT323&display=swap"
+        rel="stylesheet">
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+</head>
+
+<body>
+    <!-- FIXED DONATE BUTTON -->
+    <a href="https://saweria.co/ackmadelfan" target="_blank" class="btn-donate-fixed">
+        <span>💸</span> DONATE
+    </a>
+
+    <div class="app-layout">
+
+        <!-- LEFT: CONFIG PANEL (DASHBOARD STYLE) -->
+        <aside class="sidebar-panel">
+            <header class="sidebar-header neo-card">
+                <div class="brand-badge">BETA VERSION</div>
+                <h1>GENERATOR STRUK</h1>
+                <p>Buat struk kasir profesional gaya modern.</p>
+            </header>
+
+            <form id="invoiceForm" class="sidebar-content" onsubmit="return false;">
+
+                <!-- 1. IDENTITAS TOKO -->
+                <section class="neo-card form-section yellow-highlight">
+                    <div class="section-header">
+                        <h2>IDENTITAS TOKO</h2>
+                        <button type="button" class="btn-icon-eye active" data-target="previewHeader"
+                            title="Toggle">👁️</button>
+                    </div>
+                    <div class="form-group">
+                        <label>NAMA TOKO</label>
+                        <input type="text" id="shopName" class="neo-input" placeholder="NAMA TOKO" value="TOKO SAYA"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label>ALAMAT / KONTAK (BARIS 1)</label>
+                        <input type="text" id="shopAddress1" class="neo-input" placeholder="Jl. Raya No. 123"
+                            value="Jl. Contoh No. 123">
+                    </div>
+                    <div class="form-group">
+                        <label>KONTAK / INFO (BARIS 2)</label>
+                        <input type="text" id="shopAddress2" class="neo-input" placeholder="0812-3456-7890"
+                            value="Jakarta - 0812-3456-7890">
+                    </div>
+                </section>
+
+                <!-- 2. INFO TRANSAKSI -->
+                <section class="neo-card form-section blue-highlight">
+                    <div class="section-header">
+                        <h2>INFO TRANSAKSI</h2>
+                        <button type="button" class="btn-icon-eye active" data-target="previewTransInfo">👁️</button>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>NO. NOTA</label>
+                            <input type="text" id="invoiceNumber" class="neo-input" value="#INV-001">
+                        </div>
+                        <div class="form-group">
+                            <label>PELANGGAN</label>
+                            <input type="text" id="customerName" class="neo-input" value="Umum">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>TANGGAL</label>
+                        <div class="input-with-action">
+                            <input type="date" id="invoiceDate" class="neo-input">
+                            <button type="button" id="btnToday" class="btn-small neo-btn">HARI INI</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. DAFTAR BARANG -->
+                <section class="neo-card form-section green-highlight">
+                    <div class="section-header">
+                        <h2>DAFTAR BARANG</h2>
+                        <button type="button" class="btn-icon-eye active" data-target="previewItemsSection">👁️</button>
+                    </div>
+
+                    <div id="itemsContainer" class="items-wrapper">
+                        <!-- Items injected via JS -->
+                    </div>
+
+                    <button type="button" id="btnAddItem" class="btn-action full-width neo-btn-green">+ TAMBAH
+                        BARANG</button>
+                </section>
+
+                <!-- 4. PEMBAYARAN -->
+                <section class="neo-card form-section purple-highlight">
+                    <div class="section-header">
+                        <h2>PEMBAYARAN</h2>
+                        <button type="button" class="btn-icon-eye active"
+                            data-target="previewSummarySection">👁️</button>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>DISKON (RP)</label>
+                            <input type="number" id="discountValue" class="neo-input" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label>PAJAK (%)</label>
+                            <div class="input-group">
+                                <input type="number" id="taxPercent" class="neo-input small-input" placeholder="11"
+                                    value="0">
+                                <span class="suffix">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>METODE BAYAR</label>
+                        <select id="paymentMethod" class="neo-select full-width">
+                            <option value="TUNAI">TUNAI (CASH)</option>
+                            <option value="TRANSFER">TRANSFER BANK</option>
+                            <option value="QRIS">QRIS</option>
+                            <option value="E-WALLET">E-WALLET</option>
+                            <option value="DEBIT">KARTU DEBIT</option>
+                            <option value="KREDIT">KARTU KREDIT</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>NAMA KASIR</label>
+                        <input type="text" id="cashierName" class="neo-input" value="KASIR">
+                    </div>
+                </section>
+
+                <!-- 5. FOOTER & BARCODE -->
+                <section class="neo-card form-section orange-highlight">
+                    <div class="section-header">
+                        <h2>FOOTER & BARCODE</h2>
+                        <div class="toggles">
+                            <button type="button" class="btn-icon-eye active"
+                                data-target="previewFooterSection">👁️</button>
+                            <button type="button" class="btn-icon-eye active"
+                                data-target="previewBarcodeSection">👁️</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>PESAN PENUTUP</label>
+                        <textarea id="footerMessage" rows="2"
+                            class="neo-textarea">TERIMA KASIH&#10;SELAMAT BERBELANJA KEMBALI</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>ISI BARCODE</label>
+                        <input type="text" id="barcodeValue" class="neo-input" value="STRUK-001">
+                    </div>
+                </section>
+
+                <div class="download-area">
+                    <button type="button" id="btnDownload" class="btn-download-big">
+                        DOWNLOAD STRUK (PNG)
+                    </button>
+                </div>
+
+                <!-- FOOTER REMOVED FROM HERE -->
+            </form>
+        </aside>
+
+        <!-- RIGHT: PREVIEW AREA -->
+        <main class="preview-area">
+            <div class="preview-frame neo-frame">
+                <!-- RECEIPT PAPER -->
+                <div id="receiptPreview" class="receipt-paper">
+
+                    <!-- 1. Header Section -->
+                    <div id="previewHeader" class="receipt-section text-center">
+                        <h1 id="rShopName" class="receipt-title">NOTA PEMBAYARAN</h1>
+                        <p id="rShopAdd1" class="receipt-text">Jalan Contoh No. 123</p>
+                        <p id="rShopAdd2" class="receipt-text">Jakarta - 0812-3456-7890</p>
+                    </div>
+
+                    <!-- 2. Transaction Info -->
+                    <div id="previewTransInfo" class="receipt-section text-center" style="margin-top:10px;">
+                        <p class="receipt-text" id="rTransDetails">#INV-001 | Pelanggan Umum</p>
+                        <p class="receipt-text" id="rDate">Minggu, 15 Februari 2026</p>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="dashed-line"></div>
+
+                    <!-- 3. Items Section -->
+                    <div id="previewItemsSection" class="receipt-section">
+                        <!-- HEADER TABLE -->
+                        <div
+                            style="display:flex; justify-content:space-between; font-weight:bold; margin-bottom:5px; border-bottom:1px dashed black; padding-bottom:5px;">
+                            <span style="width:30px;">QTY</span>
+                            <span style="flex:1;">ITEM</span>
+                            <span style="width:80px; text-align:right;">TOTAL</span>
+                        </div>
+                        <div id="rItemsList" class="items-list">
+                            <!-- JS Injected Items -->
+                        </div>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="dashed-line"></div>
+
+                    <!-- 4. Summary Section -->
+                    <div id="previewSummarySection" class="receipt-section">
+                        <div class="summary-row">
+                            <span>SUBTOTAL:</span>
+                            <span id="rSubtotal">0</span>
+                        </div>
+                        <!-- Extra Costs -->
+                        <div id="rExtraCostsContainer"></div>
+
+                        <div class="summary-row total-row" style="margin-top:10px; font-size:1.4rem; font-weight:bold;">
+                            <span>TOTAL:</span>
+                            <span id="rTotal">0</span>
+                        </div>
+
+                        <div class="dashed-line"></div>
+
+                        <div class="summary-row">
+                            <span>BAYAR:</span>
+                            <span id="rPaymentMethod">TUNAI</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>KASIR:</span>
+                            <span id="rCashier">KASIR</span>
+                        </div>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="dashed-line"></div>
+
+                    <!-- 5. Footer Info Section -->
+                    <div id="previewFooterSection" class="receipt-section text-center">
+                        <p id="rFooterMsg" class="receipt-text">TERIMA KASIH</p>
+                    </div>
+
+                    <!-- 6. Barcode Section -->
+                    <div id="previewBarcodeSection" class="receipt-section text-center">
+                        <div class="barcode-container">
+                            <svg id="barcodeSVG"></svg>
+                        </div>
+                        <p id="rBarcodeText" class="receipt-small-text">STRUK-001</p>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- NEW FOOTER LOCATION -->
+            <div class="preview-footer-credits">
+                <p>Dibuat oleh <strong>Ackmad Elfan Purnama</strong></p>
+                <br>
+                <a href="https://saweria.co/ackmadelfan" target="_blank">☕ TRAKTIR SAYA DI SAWERIA</a>
+            </div>
+
+            <!-- DECORATION -->
+            <div class="bg-deco-1"></div>
+            <div class="bg-deco-2"></div>
+
+            <!-- MOBILE ZOOM BUTTON -->
+            <button id="btnZoomPreview" class="btn-zoom-float hidden-desktop">🔍 PERBESAR</button>
+        </main>
+    </div>
+
+    <!-- PREVIEW MODAL -->
+    <div id="previewModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <button id="btnCloseModal" class="btn-close-modal">TUTUP [X]</button>
+            <div id="modalReceiptContainer" class="modal-receipt-wrapper">
+                <!-- Receipt closes here via JS clone or move -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN JS Logic (unchanged logic, just binding to new classes effectively) -->
+    <script src="main.js"></script>
+</body>
+
+</html>
